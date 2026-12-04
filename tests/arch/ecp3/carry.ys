@@ -1,0 +1,13 @@
+read_verilog carry.v
+hierarchy -top top
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd top # Constrain all select calls below inside the top module
+select -assert-min 15 t:CCU2C
+# Diamond's map takes a carry chain only if no COUT leaves it and no CIN
+# enters it: COUT drives nothing but CIN of a CCU2C, and CIN is driven by
+# nothing but COUT of a CCU2C or constant 0.
+select -assert-none t:CCU2C %co1:+[COUT] t:CCU2C %d %co1:-CCU2C[CIN] w:* %d
+select -assert-none t:CCU2C %ci1:+[CIN] t:CCU2C %d %ci1:-CCU2C[COUT]:-VLO w:* %d
+select -assert-none t:LUT4 t:PFUMX t:L6MUX21 t:CCU2C t:VHI t:VLO t:IB t:OB %% t:* %D

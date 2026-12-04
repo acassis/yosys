@@ -54,6 +54,13 @@ struct SynthLatticePass : public ScriptPass
 						"+/lattice/cells_bb_ecp5.v"
 					}
 				}},
+				{"ecp3", {
+					"LatticeECP3",
+					{
+						"+/lattice/cells_sim_ecp3.v",
+						"+/lattice/cells_bb_ecp3.v"
+					}
+				}},
 				{"xo2", {
 					"MachXO2",
 					{
@@ -148,6 +155,8 @@ struct SynthLatticePass : public ScriptPass
 		log("        generate the synthesis netlist for the specified family.\n");
 		log("        supported values:\n");
 		log("        - ecp5: ECP5\n");
+		log("        - ecp3: LatticeECP3 (netlist of Diamond primitives, for\n");
+		log("          place and route with Lattice Diamond)\n");
 		log("        - xo2: MachXO2\n");
 		log("        - xo3: MachXO3L/LF\n");
 		log("        - xo3d: MachXO3D\n");
@@ -161,7 +170,6 @@ struct SynthLatticePass : public ScriptPass
 		//log("        - ecp: LatticeECP/EC (EXPERIMENTAL)\n");
 		//log("        - sm: LatticeSC/M (EXPERIMENTAL)\n");
 		//log("        - ecp2: LatticeECP2/M (EXPERIMENTAL)\n");
-		//log("        - ecp3: LatticeECP3 (EXPERIMENTAL)\n");
 		//log("        - lifmd: LIFMD (EXPERIMENTAL)\n");
 		//log("        - lifmdf: LIFMDF (EXPERIMENTAL)\n");
 		log("\n");
@@ -192,6 +200,7 @@ struct SynthLatticePass : public ScriptPass
 		log("\n");
 		log("    -nobram\n");
 		log("        do not use block RAM cells in output netlist\n");
+		log("        (block RAM and DSP inference are not implemented for LatticeECP3)\n");
 		log("\n");
 		log("    -nolutram\n");
 		log("        do not use LUT RAM cells in output netlist\n");
@@ -208,7 +217,7 @@ struct SynthLatticePass : public ScriptPass
 		log("\n");
 		log("    -iopad\n");
 		log("        insert IO buffers\n");
-		log("        (by default enabled on Nexus FPGAs)\n");
+		log("        (by default enabled on Nexus FPGAs and on LatticeECP3)\n");
 		log("\n");
 		log("    -noiopad\n");
 		log("        do not insert IO buffers\n");
@@ -239,7 +248,7 @@ struct SynthLatticePass : public ScriptPass
 	bool noccu2, nodffe, nobram, nolutram, nowidelut, asyncprld, flatten, dff, iopad, nodsp, no_rw_check, have_dsp;
 	bool cmp2softlogic;
 	string postfix, arith_map, brams_map, dsp_map, cells_map, map_ram_default;
-	bool is_nexus;
+	bool is_nexus, is_diamond;
 	std::vector<DSPRule> dsp_rules;
 
 	void clear_flags() override
@@ -267,6 +276,7 @@ struct SynthLatticePass : public ScriptPass
 		have_dsp = false;
 		cmp2softlogic = false;
 		is_nexus = false;
+		is_diamond = false;
 		map_ram_default = "";
 		cells_map = "";
 	}
@@ -402,6 +412,20 @@ struct SynthLatticePass : public ScriptPass
 			dsp_rules = dsp_rules_ecp5;
 			have_dsp = true;
 			cells_map = "_trellis";
+		} else if (family == "ecp3") {
+			// There is no open place-and-route tool for ECP3; the netlist
+			// is made of Diamond primitives and meant for Lattice Diamond.
+			is_diamond = true;
+			postfix = "_ecp3";
+			arith_map = "_ecp3";
+			cells_map = "_ecp3";
+			have_dsp = false;
+			nobram = true;
+			if (!force_iopad) iopad = true;
+			if (asyncprld)
+				log_cmd_error("-asyncprld is not supported for -family ecp3.\n");
+			if (dff)
+				log_cmd_error("-dff is not supported for -family ecp3.\n");
 		} else if (family == "xo2" ||
 				family == "xo3" ||
 				family == "xo3d" /* ||
@@ -431,7 +455,6 @@ struct SynthLatticePass : public ScriptPass
 				family == "ecp" ||
 				family == "sm" ||
 				family == "ecp2" ||
-				family == "ecp3" ||
 				family == "lifmd" ||
 				family == "lifmdf") {*/
 		} else
@@ -529,7 +552,10 @@ struct SynthLatticePass : public ScriptPass
 				if (nolutram)
 					args += " -no-auto-distributed";
 			}
-			if (!is_nexus) {
+			if (is_diamond) {
+				run("memory_libmap -lib +/lattice/lutrams" + cells_map + ".txt" + args, "(only if -family ecp3)");
+				run("techmap -map +/lattice/lutrams_map" + cells_map + ".v", "(only if -family ecp3)");
+			} else if (!is_nexus) {
 				run("memory_libmap -lib +/lattice/lutrams" + cells_map + ".txt -lib +/lattice/brams" + brams_map + ".txt" + args, "(-no-auto-block if -nobram, -no-auto-distributed if -nolutram)");
 				run("techmap -map +/lattice/lutrams_map" + cells_map + ".v -map +/lattice/brams_map" + brams_map + ".v");
 			} else {
@@ -562,7 +588,13 @@ struct SynthLatticePass : public ScriptPass
 		if (check_label("map_ffs"))
 		{
 			run("opt_clean");
-			if (!is_nexus) {
+			if (is_diamond) {
+				std::string dfflegalize_args = " -cell $_DFF_?_ 01 -cell $_DFF_?P?_ r -cell $_SDFF_?P?_ r";
+				if (!nodffe)
+					dfflegalize_args += " -cell $_DFFE_?P_ 01 -cell $_DFFE_?P?P_ r -cell $_SDFFE_?P?P_ r";
+				dfflegalize_args += " -cell $_DLATCH_?_ x";
+				run("dfflegalize" + dfflegalize_args, "(only if -family ecp3; $_*DFFE_* only if not -nodffe)");
+			} else if (!is_nexus) {
 				std::string dfflegalize_args = " -cell $_DFF_?_ 01 -cell $_DFF_?P?_ r -cell $_SDFF_?P?_ r";
 				if (help_mode) {
 					dfflegalize_args += " [-cell $_DFFE_??_ 01 -cell $_DFFE_?P??_ r -cell $_SDFFE_?P??_ r]";
@@ -592,7 +624,7 @@ struct SynthLatticePass : public ScriptPass
 			run("techmap -D NO_LUT -map +/lattice/cells_map" + cells_map + ".v");
 			run("opt_expr -undriven -mux_undef");
 			run("simplemap");
-			if (!is_nexus) run("lattice_gsr");
+			if (!is_nexus && !is_diamond) run("lattice_gsr");
 			run("attrmvcp -copy -attr syn_useioff");
 			run("opt_clean");
 		}
@@ -622,8 +654,8 @@ struct SynthLatticePass : public ScriptPass
 		if (check_label("map_cells"))
 		{
 			run("techmap -map +/lattice/cells_map" + cells_map + ".v");
-			if (is_nexus) {
-				// This is needed for Radiant, but perhaps not optimal for nextpnr...
+			if (is_nexus || is_diamond) {
+				// This is needed for Radiant and Diamond, but perhaps not optimal for nextpnr...
 				run("setundef -zero");
 				run("hilomap -singleton -hicell VHI Z -locell VLO Z");
 			} else {
@@ -644,7 +676,7 @@ struct SynthLatticePass : public ScriptPass
 		if (check_label("edif"))
 		{
 			if (!edif_file.empty() || help_mode)
-				run(stringf("write_edif %s", help_mode ? "<file-name>" : edif_file));
+				run(stringf("write_edif %s%s", is_diamond ? "-pvector bra -nogndvcc " : "", help_mode ? "<file-name>" : edif_file), "(-pvector bra -nogndvcc if -family ecp3)");
 		}
 
 		if (check_label("json"))

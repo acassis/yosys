@@ -1,0 +1,140 @@
+read_verilog regs.v
+design -save read
+
+design -load read
+hierarchy -top r_ax
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd r_ax # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3AX
+select -assert-none t:FD1S3AX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top r_ay
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd r_ay # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3AY
+select -assert-none t:FD1S3AY t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top r_bx
+proc
+equiv_opt -async2sync -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd r_bx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3BX
+select -assert-none t:FD1S3BX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top r_dx
+proc
+equiv_opt -async2sync -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd r_dx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3DX
+select -assert-none t:FD1S3DX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top r_ix
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd r_ix # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3IX
+select -assert-none t:FD1S3IX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top r_jx
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd r_jx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3JX
+select -assert-none t:FD1S3JX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top e_ax
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd e_ax # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3AX
+select -assert-none t:FD1P3AX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top e_ay
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd e_ay # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3AY
+select -assert-none t:FD1P3AY t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top e_bx
+proc
+equiv_opt -async2sync -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd e_bx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3BX
+select -assert-none t:FD1P3BX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top e_dx
+proc
+equiv_opt -async2sync -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd e_dx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3DX
+select -assert-none t:FD1P3DX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top e_ix
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd e_ix # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3IX
+select -assert-none t:FD1P3IX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top e_jx
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd e_jx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3JX
+select -assert-none t:FD1P3JX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top n_ax
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd n_ax # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3AX
+select -assert-count 1 t:INV
+select -assert-none t:FD1S3AX t:INV t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top n_dx
+proc
+equiv_opt -async2sync -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd n_dx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3DX
+select -assert-count 1 t:INV
+select -assert-none t:FD1P3DX t:INV t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top n_jx
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd n_jx # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3JX
+select -assert-count 1 t:INV
+select -assert-none t:FD1P3JX t:INV t:IB t:OB %% t:* %D

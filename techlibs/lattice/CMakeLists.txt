@@ -56,16 +56,19 @@ yosys_pass(synth_lattice
 		lattice/cells_io.vh cells_io.vh
 		lattice/cells_map_trellis.v cells_map_trellis.v
 		lattice/cells_map_nexus.v cells_map_nexus.v
+		lattice/cells_map_ecp3.v cells_map_ecp3.v
 		lattice/common_sim.vh common_sim.vh
 		lattice/parse_init.vh parse_init.vh
 		lattice/ccu2d_sim.vh ccu2d_sim.vh
 		lattice/ccu2c_sim.vh ccu2c_sim.vh
 		lattice/cells_sim_ecp5.v cells_sim_ecp5.v
+		lattice/cells_sim_ecp3.v cells_sim_ecp3.v
 		lattice/cells_sim_xo2.v cells_sim_xo2.v
 		lattice/cells_sim_xo3.v cells_sim_xo3.v
 		lattice/cells_sim_xo3d.v cells_sim_xo3d.v
 		lattice/cells_sim_nexus.v cells_sim_nexus.v
 		lattice/cells_bb_ecp5.v cells_bb_ecp5.v
+		lattice/cells_bb_ecp3.v cells_bb_ecp3.v
 		lattice/cells_bb_xo2.v cells_bb_xo2.v
 		lattice/cells_bb_xo3.v cells_bb_xo3.v
 		lattice/cells_bb_xo3d.v cells_bb_xo3d.v
@@ -73,6 +76,8 @@ yosys_pass(synth_lattice
 		lattice/lutrams_map_trellis.v lutrams_map_trellis.v
 		lattice/lutrams_trellis.txt lutrams_trellis.txt
 		lattice/lutrams_map_nexus.v lutrams_map_nexus.v
+		lattice/lutrams_map_ecp3.v lutrams_map_ecp3.v
+		lattice/lutrams_ecp3.txt lutrams_ecp3.txt
 		lattice/lutrams_nexus.txt lutrams_nexus.txt
 		lattice/lrams_map_nexus.v lrams_map_nexus.v
 		lattice/lrams_nexus.txt lrams_nexus.txt
@@ -84,6 +89,7 @@ yosys_pass(synth_lattice
 		lattice/brams_nexus.txt brams_nexus.txt
 		lattice/arith_map_ccu2c.v arith_map_ccu2c.v
 		lattice/arith_map_ccu2d.v arith_map_ccu2d.v
+		lattice/arith_map_ecp3.v arith_map_ecp3.v
 		lattice/arith_map_nexus.v arith_map_nexus.v
 		lattice/latches_map.v latches_map.v
 		lattice/dsp_map_18x18.v dsp_map_18x18.v

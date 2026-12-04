@@ -1,0 +1,19 @@
+read_verilog ../common/dffs.v
+design -save read
+
+hierarchy -top dff
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd dff # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1S3AX
+select -assert-none t:FD1S3AX t:IB t:OB %% t:* %D
+
+design -load read
+hierarchy -top dffe
+proc
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd dffe # Constrain all select calls below inside the top module
+select -assert-count 1 t:FD1P3AX
+select -assert-none t:FD1P3AX t:IB t:OB %% t:* %D

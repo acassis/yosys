@@ -1,0 +1,9 @@
+read_verilog ../common/shifter.v
+hierarchy -top top
+proc
+flatten
+equiv_opt -assert -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3 # equivalency check
+design -load postopt # load the post-opt design (otherwise equiv_opt loads the pre-opt design)
+cd top # Constrain all select calls below inside the top module
+select -assert-count 8 t:FD1S3AX
+select -assert-none t:FD1S3AX t:IB t:OB %% t:* %D

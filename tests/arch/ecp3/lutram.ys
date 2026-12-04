@@ -1,0 +1,19 @@
+read_verilog ../common/lutram.v
+hierarchy -top lutram_1w1r
+proc
+memory -nomap
+equiv_opt -run :prove -map +/lattice/cells_sim_ecp3.v synth_lattice -family ecp3
+memory
+opt -full
+
+miter -equiv -flatten -make_assert -make_outputs gold gate miter
+sat -verify -prove-asserts -seq 5 -set-init-zero -show-inputs -show-outputs miter
+
+design -load postopt
+cd lutram_1w1r
+select -assert-count 8 t:L6MUX21
+select -assert-count 36 t:LUT4
+select -assert-count 16 t:PFUMX
+select -assert-count 8 t:DPR16X4C
+select -assert-count 8 t:FD1S3AX
+select -assert-none t:L6MUX21 t:LUT4 t:PFUMX t:DPR16X4C t:FD1S3AX t:IB t:OB %% t:* %D
