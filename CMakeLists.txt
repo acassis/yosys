@@ -295,7 +295,7 @@ if (YOSYS_WITH_PYTHON)
 	find_package(PyosysEnv REQUIRED)
 	set_package_properties(PyosysEnv PROPERTIES
 		DESCRIPTION "Pyosys wrapper generator environment"
-		PURPOSE "Either 'uv' or 'pybind11>3,<4 cxxheaderparser'"
+		PURPOSE "Generating Python bindings"
 	)
 endif()
 
@@ -479,7 +479,7 @@ if (YOSYS_INSTALL_DRIVER OR YOSYS_INSTALL_LIBRARY)
 endif()
 
 # Build SN binary part of ABC
-if (NOT MSVC AND NOT YOSYS_WITHOUT_SLANG)
+if (YOSYS_ENABLE_ABC AND NOT YOSYS_ABC_EXECUTABLE AND NOT MSVC AND NOT YOSYS_WITHOUT_SLANG)
 	block()
 		set(ABC_SOURCE_DIR "${YOSYS_CMAKE_SOURCE_DIR}/abc")
 		add_subdirectory(abc/tools/sn EXCLUDE_FROM_ALL)
